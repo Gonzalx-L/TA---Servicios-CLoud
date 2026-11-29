@@ -67,6 +67,7 @@ Usuario ──► Interfaz web ───┘                              │
 | --- | --- | --- |
 | Lenguaje | Python 3.11+ | Ingesta, RAG, resumen, evaluación |
 | Servicio | FastAPI | Una sola lógica para Telegram y web |
+| Frontend | React + Vite | Interfaz web tipo Jarvis con animaciones (Framer Motion) |
 | Orquestación | n8n Community Edition (Docker) | Flujo de Telegram y comandos |
 | LLM | API de Claude (`anthropic`) | Modelo en variable `CLAUDE_MODEL` |
 | Embeddings | `sentence-transformers` multilingüe, local | La API de Claude no ofrece embeddings |
@@ -90,7 +91,14 @@ Usuario ──► Interfaz web ───┘                              │
 - [ ] **`/quiz <tema>`:** preguntas de práctica con respuesta y página de origen, en JSON.
 - [ ] **`/temas`** y **`/pregunta <texto>`.**
 - [ ] **Nota de voz:** transcribir, resumir y responder.
-- [ ] **Interfaz web** con las mismas funciones.
+- [ ] **Interfaz web** con las mismas funciones. Diseño tipo Jarvis con:
+  - Orbe central animado (J.A.R.V.I.S) con anillos orbitales
+  - Sistema de partículas conectadas en el fondo (Canvas)
+  - Panel de comandos interactivo con efectos hover
+  - Chat en tiempo real con animaciones Framer Motion
+  - Panel de estadísticas con progress bars animadas
+  - Diseño responsive (desktop/tablet/mobile)
+  - Paleta cyan/purple con efectos de glow
 - [ ] **S3:** subir PDFs (privado), índice, resúmenes `.md` y el informe final.
 
 ### Calidad y control
@@ -154,6 +162,22 @@ proyecto-rag-prompts/
 │   ├── s3.py
 │   ├── api.py             # FastAPI
 │   └── web.py             # Gradio/Streamlit
+├── frontend/              # React + Vite
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Header.jsx           # Cabecera con logo animado
+│   │   │   ├── HeroOrb.jsx          # Orbe central tipo Jarvis
+│   │   │   ├── CommandPanel.jsx     # Panel de comandos
+│   │   │   ├── ChatInterface.jsx    # Chat en tiempo real
+│   │   │   ├── StatsPanel.jsx       # Estadísticas
+│   │   │   └── ParticleBackground.jsx # Partículas animadas
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── index.css
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── README.md
 ├── n8n/flujo_telegram.json
 ├── prompts/               # sistema.md, zero_shot.md, one_shot.md, few_shot.md
 ├── eval/                  # preguntas.json, evaluar.py, comparar_shots.py
@@ -506,7 +530,7 @@ Pruebas que deben pasar (pytest y prueba manual):
 | Sáb 28 (noche) | Resolver pendientes; crear repo con la estructura de Claude Code (AGENTS.md, rules, hook); bot, bucket; entrega base con el agente de pago | Esqueleto listo y entrega base enviada |
 | Dom 29 (mañana) | Ingesta + RAG con citas + búsqueda híbrida por consola + caché + logs estructurados | `/pregunta` funciona local con métricas |
 | Dom 29 (tarde) | `/resumen`, `/glosario`, `/tono`, `/quiz` con JSON validado + validación de citas | Comandos listos con validación |
-| Dom 29 (noche) | n8n + Telegram; interfaz web; transcripción; S3 | Demo completa |
+| Dom 29 (noche) | n8n + Telegram; interfaz web tipo Jarvis (orbe, partículas, animaciones); transcripción; S3 | Demo completa con interfaz impactante |
 | Lun 30 (mañana) | Evaluación, comparación few-shot, pytest y CI; registro de costos; analizar logs para gráficas | Datos del informe |
 | Lun 30 (mediodía) | Informe PDF con gráficas de logs; probar el README en una máquina limpia; grabar video corto de respaldo | Entregables finales |
 | Lun 30 (tarde) | Enviar PDF, repositorio, resumen, libros | Entrega |
@@ -526,7 +550,7 @@ Pruebas que deben pasar (pytest y prueba manual):
    - Fragmentos más citados (top 10)
    - Relevancia promedio por tipo de consulta
    - Gráficas: costo por día, latencia por comando, distribución de relevancia
-9. Demostración: capturas de Telegram, web y S3
+9. Demostración: capturas de Telegram, **interfaz web tipo Jarvis** (orbe central, partículas, chat animado), y S3
 10. Cómo ejecutarlo
 11. Flujo de desarrollo con Claude Code: estructura del proyecto (AGENTS.md, reglas, subagentes, hook de validación) y cómo se usó
 12. Declaración de uso de IA: agente, prompts clave, verificación humana
