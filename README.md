@@ -86,19 +86,6 @@ limita las consultas diarias: fija un tope de gasto y cierra el enlace al termin
 
 `.venv\Scripts\python -m src.exportar_pdf` crea `informe/resumenes.pdf`.
 
-## Telegram con n8n (alternativa, sin probar)
-
-Sin probar todavía de extremo a extremo.
-
-1. `docker compose up -d --build servicio n8n` y abre http://localhost:5678.
-2. Crea el túnel: `docker compose --profile tunel up -d tunel` y copia la URL
-   `https://….trycloudflare.com` de `docker compose logs tunel`.
-3. Pon `WEBHOOK_URL=<esa URL>/` en `.env` y ejecuta `docker compose up -d n8n`.
-4. En n8n importa `n8n/flujo_telegram.json`, crea la credencial de Telegram con el token de
-   @BotFather, asígnala a los dos nodos de Telegram y activa el flujo.
-5. Al terminar: `docker compose --profile tunel down`. No uses `-v`.
-
-El túnel expone también la pantalla de acceso de n8n: usa una contraseña fuerte.
 
 ## S3
 
