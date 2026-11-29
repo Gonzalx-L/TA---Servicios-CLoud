@@ -14,3 +14,13 @@ __pycache__/
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/worktrees/
+
+# Borradores y notas locales que no se publican
+/ANALISIS-MD.md
+/FRONTEND-DOCS.md
+/INFORME_DATOS.md
+/LIMPIEZA-COMPLETADA.md
+/QUICK-START.md
+/frontend/README.md
+/start-dev.ps1
+/notas/
