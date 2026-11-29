@@ -1,7 +1,7 @@
 # Asistente RAG para ingeniería de prompts
 
 Asistente que responde y resume sobre dos libros, con citas de capítulo. Se usa desde una
-interfaz web en la que se puede escribir o enviar audio.
+interfaz web estilo Jarvis en la que se puede escribir, hablar o subir un audio.
 
 ## Funciones
 
@@ -20,7 +20,7 @@ Interfaz React → n8n → servicio Python (FastAPI) → búsqueda en los libros
 
 | Parte | Tecnología |
 | --- | --- |
-| Interfaz | React y Vite |
+| Interfaz | React, Vite y Framer Motion |
 | Orquestación | n8n Community Edition |
 | Servicio | Python, FastAPI y Pydantic |
 | Búsqueda | Híbrida: vectores multilingües locales y BM25 |
@@ -33,9 +33,9 @@ Interfaz React → n8n → servicio Python (FastAPI) → búsqueda en los libros
 
 Requisitos: Docker Desktop.
 
-1. Copia `.env.example` a `.env` y define `WEB_PASSWORD`. Para usar Claude, añade
-   `ANTHROPIC_API_KEY` y `MODO_DEMO=false`. Con `MODO_DEMO=true` no se necesita clave y las
-   respuestas son ejemplos fijos.
+1. Copia `.env.example` a `.env`. Para usar Claude, añade `ANTHROPIC_API_KEY` y
+   `MODO_DEMO=false`. Con `MODO_DEMO=true` no se necesita clave y las respuestas son ejemplos
+   fijos.
 2. Arranca los servicios:
    ```powershell
    docker compose up -d --build
@@ -46,10 +46,11 @@ Requisitos: Docker Desktop.
    docker compose exec n8n n8n update:workflow --id=asistenteweb0001 --active=true
    docker compose restart n8n
    ```
-4. Abre http://localhost:7860 (usuario `docente`).
+4. Abre http://localhost:7860
 
-Para obtener un enlace público temporal:
-`powershell -ExecutionPolicy Bypass -File .\publicar.ps1`
+Para obtener un enlace público temporal, define `WEB_PASSWORD` (10 caracteres o más) en `.env`
+y ejecuta `powershell -ExecutionPolicy Bypass -File .\publicar.ps1`. El enlace público pide esa
+contraseña con el usuario `docente`.
 
 ## Libros
 
@@ -92,5 +93,6 @@ python -m venv .venv
 ## Seguridad
 
 - Las claves van solo en `.env`, que no se sube al repositorio.
-- La interfaz web exige contraseña. n8n y el servicio solo escuchan en el equipo local.
+- En uso local la interfaz no pide contraseña: todos los servicios escuchan solo en el equipo.
+- El enlace público exige contraseña.
 - El texto de los libros y las consultas se tratan como datos, no como instrucciones.
