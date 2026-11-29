@@ -1,60 +1,46 @@
 # Asistente RAG para ingeniería de prompts
 
-Estado actual: control de acceso, ingesta, búsqueda híbrida, `/pregunta`, `/resumen`,
-`/glosario`, `/quiz`, `/tono`, `/temas`, caché, registro de uso y modo demostración. Los comandos
-con Claude aún no se han probado contra la API real. La interfaz web con audio reemplaza a
-Telegram como uso principal. Telegram, la subida a S3 y el CI no se han probado de extremo a
-extremo. El plan completo está en `PROYECTO.md`.
+Asistente que responde y resume sobre dos libros, con citas de capítulo. Se usa desde una
+interfaz web en la que se puede escribir o enviar audio.
 
-Los resúmenes se guardan en `notas/resumenes/`, el uso en `logs/metricas.jsonl`
-(`python -m src.registro` muestra las estadísticas) y las respuestas se guardan 24 horas en caché.
-El bucket `asistente-rag-prompts-utp-2026` es privado; el usuario `asistente-rag-app` solo puede
-listar, leer y escribir en él (`informe/iam-politica-s3.json`).
+## Funciones
 
-## Ejecutarlo (PowerShell, Python 3.11 o superior)
+- **Pregunta:** respuestas basadas solo en los libros, con citas.
+- **Resumen:** cadena de tres pasos (extraer, resumir y verificar).
+- **Glosario** y **quiz** de un tema.
+- **Tono:** análisis de sentimiento.
+- **Temas:** capítulos disponibles.
+- **Audio:** transcripción local con Whisper.
 
-1. `python -m venv .venv`
-2. `.venv\Scripts\python -m pip install -r requirements-dev.txt`
-3. `Copy-Item .env.example .env` y pon un valor en `CODIGO_INVITACION`.
-4. `.venv\Scripts\python -m uvicorn src.api:app`
-5. Abre http://127.0.0.1:8000/docs y prueba `POST /consulta`.
+## Arquitectura
 
-Con Docker (tras el paso 3): `docker compose up --build`. Desde n8n el servicio está en
-`http://servicio:8000/telegram`.
-
-## Ingesta de libros
-
-Copia los libros en `data/libros/` (PDF, o Markdown con líneas `Capítulo N.`) y ejecuta
-`.venv\Scripts\python -m src.ingesta`. El resultado queda en `data/indice/fragmentos.jsonl`.
-
-`data/libros/libros.json` indica qué archivos usar y el título que aparece en las citas:
-
-```json
-{ "archivo.md": "Título del libro" }
+```
+Interfaz React → n8n → servicio Python (FastAPI) → búsqueda en los libros → Claude
 ```
 
-Sin ese archivo se procesan todos los PDF. Los Markdown se citan por capítulo
-(`[Título, cap. N]`) y los PDF por posición de página (`[Título, p. N]`), que puede no coincidir
-con el número impreso.
+| Parte | Tecnología |
+| --- | --- |
+| Interfaz | React y Vite |
+| Orquestación | n8n Community Edition |
+| Servicio | Python, FastAPI y Pydantic |
+| Búsqueda | Híbrida: vectores multilingües locales y BM25 |
+| Modelo de lenguaje | API de Claude |
+| Transcripción | faster-whisper |
+| Almacenamiento | Amazon S3 |
+| Validación | pytest, ruff y GitHub Actions |
 
-## Búsqueda y preguntas
+## Cómo ejecutarlo
 
-Tras la ingesta, construye el índice con `.venv\Scripts\python -m src.busqueda` (la primera vez
-descarga el modelo y puede tardar más de 10 minutos). Para probar la recuperación:
-`.venv\Scripts\python -m src.busqueda "¿qué es few-shot?"`.
+Requisitos: Docker Desktop.
 
-Para respuestas reales, en `.env`: `ANTHROPIC_API_KEY`, `MODO_DEMO=false` y
-`UMBRAL_RELEVANCIA=0.40`. Cada pregunta envía los fragmentos recuperados a la API de Claude y
-tiene costo. Si Claude declina una petición, la API la reintenta con otro modelo (`fallbacks`).
-
-## Interfaz web con n8n (uso principal)
-
-Navegador → web (puerto 7860) → n8n → servicio Python.
-
-1. En `.env` define `WEB_PASSWORD`; para respuestas reales, `ANTHROPIC_API_KEY` y
-   `MODO_DEMO=false` (los libros deben estar ingeridos e indexados).
-2. `docker compose up -d --build`
-3. Solo la primera vez, carga y activa el flujo:
+1. Copia `.env.example` a `.env` y define `WEB_PASSWORD`. Para usar Claude, añade
+   `ANTHROPIC_API_KEY` y `MODO_DEMO=false`. Con `MODO_DEMO=true` no se necesita clave y las
+   respuestas son ejemplos fijos.
+2. Arranca los servicios:
+   ```powershell
+   docker compose up -d --build
+   ```
+3. La primera vez, carga y activa el flujo de n8n:
    ```powershell
    docker compose exec n8n n8n import:workflow --input=/flujos/flujo_web.json
    docker compose exec n8n n8n update:workflow --id=asistenteweb0001 --active=true
@@ -62,61 +48,49 @@ Navegador → web (puerto 7860) → n8n → servicio Python.
    ```
 4. Abre http://localhost:7860 (usuario `docente`).
 
-Tras cambiar `.env`, ejecuta otra vez `docker compose up -d`.
+Para obtener un enlace público temporal:
+`powershell -ExecutionPolicy Bypass -File .\publicar.ps1`
 
-Puedes escribir, grabar con el micrófono o subir un audio (máximo 10 MB y 5 minutos). Whisper
-lo transcribe en tu PC; la primera vez descarga el modelo. La interfaz no aplica el límite
-diario y el webhook de n8n no pide clave: ambos escuchan solo en tu PC.
+## Libros
 
-La interfaz está hecha con React y Vite (`frontend/`). Docker la compila solo. Sin Docker:
+Los libros no se incluyen en el repositorio. Cópialos en `data/libros/` (PDF, o Markdown con
+líneas `Capítulo N.`) e indica sus títulos en `data/libros/libros.json`:
 
-```powershell
-cd frontend; npm install; npm run build; cd ..
-.venv\Scripts\python -m src.web   # sin N8N_WEBHOOK_URL omite n8n
+```json
+{ "archivo.md": "Título del libro" }
 ```
 
-## Enlace público para pruebas
+Prepara el entorno de Python (3.11 o superior), procesa los libros y construye el índice:
 
-`powershell -ExecutionPolicy Bypass -File .\publicar.ps1` arranca todo y muestra un enlace
-`https://….trycloudflare.com` hacia la interfaz (usuario `docente`). Funciona mientras el PC y
-Docker estén encendidos; cambia si se recrea el túnel. No expone n8n ni el servicio. La web no
-limita las consultas diarias: fija un tope de gasto y cierra el enlace al terminar.
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m src.ingesta
+.venv\Scripts\python -m src.busqueda
+```
 
-## Resúmenes en PDF
+## Evaluación y utilidades
 
-`.venv\Scripts\python -m src.exportar_pdf` crea `informe/resumenes.pdf`.
+| Comando (`.venv\Scripts\python -m …`) | Resultado |
+| --- | --- |
+| `eval.evaluar` | Compara los métodos de búsqueda; con `--api` puntúa las respuestas |
+| `eval.comparar_shots` | Compara zero, one y few-shot |
+| `eval.graficas` | Genera las gráficas en `informe/graficas/` |
+| `src.registro` | Estadísticas de uso, costo y tiempos |
+| `src.exportar_pdf` | Exporta los resúmenes a PDF |
+| `src.s3` | Sube resúmenes e informe a S3 |
 
-
-## S3
-
-Con las claves del usuario `asistente-rag-app` y `S3_BUCKET` en `.env`:
-`.venv\Scripts\python -m src.s3` sube resúmenes e informe. Con `--indice` sube también el índice,
-que contiene el texto de los libros.
-
-## Evaluación
-
-- `.venv\Scripts\python -m eval.evaluar` compara búsqueda híbrida, vectores y BM25 (acierto en
-  1 y en 5, MRR) con preguntas básicas y difíciles (sin costo).
-- Con `--api` puntúa las respuestas de 1 a 5 en respaldo, citas y pertinencia (con costo).
-  Añade `--bocadillo` para comparar la variante que repite la pregunta y ordena el contexto con
-  lo más relevante al final. El bot usa la variante clásica hasta que se mida la diferencia.
-- `.venv\Scripts\python -m eval.comparar_shots` compara zero, one y few-shot con aciertos,
-  matriz de confusión, precisión, recall y F1 (con costo).
-
-Los capítulos esperados de `eval/preguntas.json` y las etiquetas de sentimiento deben revisarse
-a mano antes de citar los resultados.
-
-## Gráficas y CI
-
-`.venv\Scripts\python -m eval.graficas` (después de `eval.evaluar`) guarda las imágenes en
-`informe/graficas/`. Las de costo y latencia aparecen solo cuando hay consultas reales
-registradas. `.github/workflows/ci.yml` (GitHub Actions) ejecuta ruff y pytest; todavía no se ha
-probado en GitHub.
+`eval.evaluar --api` y `eval.comparar_shots` llaman a Claude y tienen costo.
 
 ## Pruebas
 
-`.venv\Scripts\python -m pytest` y `.venv\Scripts\python -m ruff check .`
+```powershell
+.venv\Scripts\python -m pytest
+.venv\Scripts\python -m ruff check .
+```
 
 ## Seguridad
 
-La API no autentica a quien la llama. No la publiques: el túnel debe exponer solo n8n.
+- Las claves van solo en `.env`, que no se sube al repositorio.
+- La interfaz web exige contraseña. n8n y el servicio solo escuchan en el equipo local.
+- El texto de los libros y las consultas se tratan como datos, no como instrucciones.
