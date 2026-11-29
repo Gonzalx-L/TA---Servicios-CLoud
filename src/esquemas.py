@@ -54,6 +54,13 @@ class Respuesta(BaseModel):
     mensaje: str
 
 
+class Turno(BaseModel):
+    """Una pregunta anterior y su respuesta."""
+
+    pregunta: str = Field(min_length=1, max_length=4096)
+    respuesta: str = Field(max_length=2000)
+
+
 class ConsultaInterfaz(BaseModel):
     """Consulta de la interfaz web: texto o audio codificado en base64."""
 
@@ -61,9 +68,12 @@ class ConsultaInterfaz(BaseModel):
     texto: str = Field(default="", max_length=4096)
     # 10 MB de audio ocupan unos 14 millones de caracteres en base64.
     audio_base64: str = Field(default="", max_length=14_000_000)
+    historial: list[Turno] = Field(default_factory=list, max_length=3)
 
 
 class RespuestaInterfaz(Respuesta):
     """Respuesta para la interfaz web."""
 
     transcripcion: str = ""
+    # Consulta realmente buscada: puede diferir del texto si se usó la memoria.
+    consulta: str = ""

@@ -1,0 +1,17 @@
+[
+  {"texto": "Qué detallazo avisar del cambio de aula cuando la clase ya había terminado.", "esperado": "negativo"},
+  {"texto": "Me encanta que el programa se cierre solo justo antes de guardar.", "esperado": "negativo"},
+  {"texto": "No es que sea malo, es que esperaba bastante más.", "esperado": "negativo"},
+  {"texto": "Si te gusta leer tres veces cada párrafo para entenderlo, este es tu libro.", "esperado": "negativo"},
+  {"texto": "El capítulo uno es excelente; los nueve restantes me hicieron abandonar.", "esperado": "negativo"},
+  {"texto": "Nunca pensé que diría esto de un curso de estadística, pero quiero la segunda parte.", "esperado": "positivo"},
+  {"texto": "Tiene algunos errores, pero lo recomendaría sin dudarlo.", "esperado": "positivo"},
+  {"texto": "Ni una sola queja, y mira que lo intenté.", "esperado": "positivo"},
+  {"texto": "Terrible lo mucho que me ha enganchado, no pude soltarlo.", "esperado": "positivo"},
+  {"texto": "Después de una semana peleando con el error, por fin funciona.", "esperado": "positivo"},
+  {"texto": "El informe señala que el 40 por ciento de los usuarios quedó insatisfecho.", "esperado": "neutro"},
+  {"texto": "La reseña califica el producto como excelente en la sección dos.", "esperado": "neutro"},
+  {"texto": "El manual explica cómo reportar fallos graves del sistema.", "esperado": "neutro"},
+  {"texto": "Algunos alumnos lo disfrutaron y otros no; la encuesta sigue abierta.", "esperado": "neutro"},
+  {"texto": "El módulo de análisis de quejas se actualizó el martes.", "esperado": "neutro"}
+]

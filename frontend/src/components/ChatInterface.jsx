@@ -12,7 +12,15 @@ const AYUDAS = {
   quiz: 'Tema del quiz...',
 }
 
-function ChatInterface({ messages, onSendMessage, onSendAudio, onAviso, activeCommand, ocupado }) {
+function ChatInterface({
+  messages,
+  onSendMessage,
+  onSendAudio,
+  onAviso,
+  onNueva,
+  activeCommand,
+  ocupado,
+}) {
   const [inputValue, setInputValue] = useState('')
   const messagesEndRef = useRef(null)
   const { grabando, alternar } = useGrabadora(onSendAudio, () =>
@@ -43,6 +51,11 @@ function ChatInterface({ messages, onSendMessage, onSendAudio, onAviso, activeCo
           <span className="title-icon">◉</span>
           INTERFAZ DE CONSULTA
         </h3>
+        {messages.length > 0 && (
+          <button type="button" className="nueva-btn" onClick={onNueva} disabled={bloqueado}>
+            Nueva conversación
+          </button>
+        )}
         {activeCommand && (
           <motion.span
             className="active-mode"

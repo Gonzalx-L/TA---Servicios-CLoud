@@ -124,7 +124,7 @@ def test_web_pasa_por_n8n(config):
 
     app = crear_app("secreta", config, "http://n8n/webhook/asistente", httpx.MockTransport(n8n))
     respuesta = TestClient(app).post("/api/consulta", json={"texto": "hola"}, auth=CLAVE)
-    assert respuesta.json() == {"mensaje": "desde n8n", "transcripcion": ""}
+    assert respuesta.json() == {"mensaje": "desde n8n", "transcripcion": "", "consulta": ""}
     assert recibidos[0]["comando"] == "pregunta"
 
 

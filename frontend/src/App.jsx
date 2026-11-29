@@ -21,6 +21,8 @@ function App() {
   })
   const siguienteId = useRef(1)
   const enCurso = useRef(false)
+  // Memoria: últimos turnos respondidos con citas. Solo vive en esta pestaña.
+  const historial = useRef([])
   // La grabación termina más tarde: la referencia le da el comando elegido en ese momento.
   const comandoActual = useRef(activeCommand)
   comandoActual.current = activeCommand
@@ -37,7 +39,10 @@ function App() {
     setOcupado(true)
     const mio = agregar('user', etiqueta)
     try {
-      const { mensaje, transcripcion } = await consultar(datos)
+      const { mensaje, transcripcion, consulta } = await consultar({
+        ...datos,
+        historial: historial.current,
+      })
       if (transcripcion) {
         setMessages((previos) =>
           previos.map((m) => (m.id === mio ? { ...m, content: `🎤 ${transcripcion}` } : m)),
@@ -45,6 +50,13 @@ function App() {
       }
       const citas = extraerCitas(mensaje)
       agregar('bot', mensaje, citas)
+      // Los rechazos y el análisis de tono no llevan citas y no se recuerdan.
+      if (citas.length > 0 && consulta && datos.comando !== 'tono') {
+        historial.current = [
+          ...historial.current,
+          { pregunta: consulta, respuesta: mensaje.slice(0, 2000) },
+        ].slice(-3)
+      }
       const fallo = mensaje.startsWith('⚠️ Servicio no disponible')
       let estado = 'Operativo'
       if (mensaje.startsWith('ℹ️ Modo demostración')) estado = 'Demostración'
@@ -62,6 +74,11 @@ function App() {
       enCurso.current = false
       setOcupado(false)
     }
+  }
+
+  const nuevaConversacion = () => {
+    historial.current = []
+    setMessages([])
   }
 
   const handleCommandSelect = (command) => {
@@ -123,6 +140,7 @@ function App() {
               onSendMessage={handleSendMessage}
               onSendAudio={handleSendAudio}
               onAviso={(texto) => agregar('bot', texto)}
+              onNueva={nuevaConversacion}
               activeCommand={activeCommand}
               ocupado={ocupado}
             />

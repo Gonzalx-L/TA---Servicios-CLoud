@@ -12,6 +12,7 @@ from src.config import Config
 from src.contexto import etiqueta
 from src.esquemas import ConsultaInterfaz, RespuestaInterfaz
 from src.llm import Claude, NoDisponible
+from src.memoria import reformular
 from src.registro import registrar
 from src.servicio import ejecutar
 from src.transcripcion import transcribir
@@ -82,10 +83,16 @@ def atender_interfaz(datos: ConsultaInterfaz, config: Config) -> RespuestaInterf
         if not texto:
             return RespuestaInterfaz(mensaje="Escribe una consulta o graba un audio.")
 
-        mensaje, _ = ejecutar(datos.comando, texto, config, USUARIO_WEB)
+        consulta = texto
+        # El tono analiza el texto tal cual: no usa la conversación.
+        if datos.historial and datos.comando != "tono" and not config.modo_demo:
+            consulta = reformular(texto, datos.historial, config, USUARIO_WEB)
+        mensaje, _ = ejecutar(datos.comando, consulta, config, USUARIO_WEB)
+        if consulta != texto:
+            mensaje = f"🔎 Entendí: {consulta}\n\n{mensaje}"
         if transcripcion and datos.comando == "pregunta" and not config.modo_demo:
             mensaje = f"🗒️ Resumen del audio: {resumir_audio(texto, config)}\n\n{mensaje}"
     except NoDisponible as error:
         logger.warning("No disponible: %s", error)
-        mensaje = NO_DISPONIBLE
-    return RespuestaInterfaz(mensaje=mensaje, transcripcion=transcripcion)
+        return RespuestaInterfaz(mensaje=NO_DISPONIBLE, transcripcion=transcripcion)
+    return RespuestaInterfaz(mensaje=mensaje, transcripcion=transcripcion, consulta=consulta)

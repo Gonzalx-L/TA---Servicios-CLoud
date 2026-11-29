@@ -1,0 +1,8 @@
+[
+  {"archivo": "a1.wav", "texto": "Qué son los delimitadores en los prompts y para qué sirven"},
+  {"archivo": "a2.wav", "texto": "Cómo se evalúa una aplicación que usa modelos de lenguaje"},
+  {"archivo": "a3.wav", "texto": "Qué son las intenciones y las ranuras en un sistema de diálogo"},
+  {"archivo": "a4.wav", "texto": "Cuándo conviene dividir una tarea en varios pasos"},
+  {"archivo": "a5.wav", "texto": "Cómo se reconocen las entidades nombradas en un documento"},
+  {"archivo": "a6.wav", "texto": "Para qué sirve incluir ejemplos dentro de un prompt"}
+]

@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const r = $input.first().json;\nreturn [{ json: {\n  mensaje: r.mensaje || '⚠️ El servicio no pudo procesar la consulta. Inténtalo de nuevo.',\n  transcripcion: r.transcripcion || '',\n} }];"
+        "jsCode": "const r = $input.first().json;\nreturn [{ json: {\n  mensaje: r.mensaje || '⚠️ El servicio no pudo procesar la consulta. Inténtalo de nuevo.',\n  transcripcion: r.transcripcion || '',\n  consulta: r.consulta || '',\n} }];"
       },
       "id": "b2f0c001-0000-4000-8000-000000000003",
       "name": "Preparar respuesta",

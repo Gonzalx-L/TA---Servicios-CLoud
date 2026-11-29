@@ -11,6 +11,7 @@ interfaz web estilo Jarvis en la que se puede escribir, hablar o subir un audio.
 - **Tono:** análisis de sentimiento.
 - **Temas:** capítulos disponibles.
 - **Audio:** transcripción local con Whisper.
+- **Memoria:** entiende preguntas de seguimiento con los últimos 3 turnos de la conversación.
 
 ## Arquitectura
 

@@ -20,7 +20,7 @@ from src.registro import registrar
 logger = logging.getLogger(__name__)
 
 # Fragmentos que recibe cada comando.
-_FRAGMENTOS = {"pregunta": 5, "resumen": 8, "glosario": 8, "quiz": 6}
+FRAGMENTOS = {"pregunta": 8, "resumen": 8, "glosario": 8, "quiz": 6}
 
 _USO = {
     "pregunta": ("tu consulta", "¿qué es few-shot?"),
@@ -65,6 +65,7 @@ def ejecutar(comando: str, texto: str, config: Config, usuario: str = "web") -> 
         " ".join(texto.split()),
         config.modelo,
         str(config.umbral),
+        str(FRAGMENTOS.get(comando)),
         _version_prompts(),
         version_indice,
     )
@@ -79,7 +80,7 @@ def ejecutar(comando: str, texto: str, config: Config, usuario: str = "web") -> 
             mensaje = tono.responder(texto, claude)
         else:
             antes = time.perf_counter()
-            resultados = buscador.buscar(texto, k=_FRAGMENTOS[comando])
+            resultados = buscador.buscar(texto, k=FRAGMENTOS[comando])
             latencia_busqueda = int((time.perf_counter() - antes) * 1000)
             fragmentos = [r.fragmento for r in resultados]
             similitudes = [r.similitud for r in resultados]

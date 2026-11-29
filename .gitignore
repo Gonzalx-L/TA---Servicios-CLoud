@@ -24,3 +24,7 @@ CLAUDE.local.md
 /frontend/README.md
 /start-dev.ps1
 /notas/
+# Resultados intermedios: su contenido ya está en PRUEBAS.md
+/eval/*.md
+/informe/resumenes.pdf
+.vscode/

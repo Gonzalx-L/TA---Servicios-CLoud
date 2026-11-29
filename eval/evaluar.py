@@ -18,6 +18,7 @@ from src.busqueda import cargar_buscador
 from src.config import cargar_config
 from src.contexto import construir_contexto, etiqueta
 from src.llm import Claude
+from src.servicio import FRAGMENTOS
 
 CARPETA = Path(__file__).parent
 K = 5
@@ -73,7 +74,8 @@ def evaluar_respuestas(buscador, casos: list[dict], config, bocadillo: bool):
     claude = Claude(cliente, config.modelo)
     detalle = []
     for caso in casos:
-        resultados = buscador.buscar(caso["pregunta"], K)
+        # El mismo número de fragmentos que usa el comando /pregunta.
+        resultados = buscador.buscar(caso["pregunta"], FRAGMENTOS["pregunta"])
         fragmentos = [r.fragmento for r in resultados]
         if max(r.similitud for r in resultados) < config.umbral:
             respuesta = mensajes.FUERA_DE_ALCANCE

@@ -89,8 +89,11 @@ if __name__ == "__main__":
     config = cargar_config()
     if not config.clave_api:
         sys.exit("Falta ANTHROPIC_API_KEY en .env")
-    casos = json.loads((CARPETA / "textos_sentimiento.json").read_text(encoding="utf-8"))
+    # Con --dificiles usa textos con ironía, negaciones y opiniones citadas.
+    sufijo = "_dificiles" if "--dificiles" in sys.argv else ""
+    ruta = CARPETA / f"textos_sentimiento{sufijo}.json"
+    casos = json.loads(ruta.read_text(encoding="utf-8"))
     cliente = anthropic.Anthropic(api_key=config.clave_api, timeout=90)
     tabla = comparar(casos, lambda: Claude(cliente, config.modelo))
-    (CARPETA / "resultados_shots.md").write_text(tabla, encoding="utf-8")
+    (CARPETA / f"resultados_shots{sufijo}.md").write_text(tabla, encoding="utf-8")
     print(tabla)
