@@ -14,7 +14,7 @@ services:
       - ./logs:/app/logs
       - ./notas:/app/notas
 
-  # Interfaz web en http://localhost:7860 (usuario: docente).
+  # Interfaz web en http://localhost:7860, sin contrasena porque solo escucha en este PC.
   web:
     image: asistente-rag
     command: python -m src.web
@@ -24,6 +24,8 @@ services:
     environment:
       - WEB_HOST=0.0.0.0
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook/asistente
+      # Vacia en uso local; publicar.ps1 la define antes de abrir el enlace publico.
+      - WEB_PASSWORD=${CLAVE_PUBLICA:-}
     ports:
       - "127.0.0.1:7860:7860"
     depends_on:

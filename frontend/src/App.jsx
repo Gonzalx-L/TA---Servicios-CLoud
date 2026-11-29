@@ -1,161 +1,145 @@
-import { useEffect, useRef, useState } from "react";
-import { MAXIMO_BYTES, aBase64, consultar } from "./api.js";
-import { useGrabadora } from "./useGrabadora.js";
+import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import Header from './components/Header'
+import HeroOrb from './components/HeroOrb'
+import CommandPanel from './components/CommandPanel'
+import ChatInterface from './components/ChatInterface'
+import StatsPanel from './components/StatsPanel'
+import ParticleBackground from './components/ParticleBackground'
+import { MAXIMO_BYTES, aBase64, consultar, extraerCitas } from './api'
+import './App.css'
 
-const COMANDOS = {
-  pregunta: "Escribe tu pregunta…",
-  resumen: "Tema a resumir…",
-  glosario: "Tema del glosario…",
-  quiz: "Tema del quiz…",
-  tono: "Texto a analizar…",
-  temas: "Pulsa Enviar para ver los temas",
-};
+function App() {
+  const [activeCommand, setActiveCommand] = useState(null)
+  const [messages, setMessages] = useState([])
+  const [ocupado, setOcupado] = useState(false)
+  const [stats, setStats] = useState({
+    consultas: 0,
+    fuentes: [],
+    ultimaConsulta: null,
+    estado: 'Sin consultas',
+  })
+  const siguienteId = useRef(1)
+  const enCurso = useRef(false)
+  // La grabación termina más tarde: la referencia le da el comando elegido en ese momento.
+  const comandoActual = useRef(activeCommand)
+  comandoActual.current = activeCommand
 
-const SALUDO = { id: 0, texto: "Hola. Elige un comando, escribe o graba tu consulta." };
-
-export default function App() {
-  const [mensajes, setMensajes] = useState([SALUDO]);
-  const [comando, setComando] = useState("pregunta");
-  const [texto, setTexto] = useState("");
-  const [ocupado, setOcupado] = useState(false);
-  const siguienteId = useRef(1);
-  const final = useRef(null);
-  // La grabadora termina más tarde: la referencia le da el comando elegido en ese momento.
-  const comandoActual = useRef(comando);
-  comandoActual.current = comando;
-
-  // Con llaves: si el efecto devolviera algo, React intentaría ejecutarlo como limpieza.
-  useEffect(() => {
-    final.current?.scrollIntoView({ block: "end" });
-  }, [mensajes]);
-
-  function agregar(contenido, clase = "") {
-    const id = siguienteId.current++;
-    setMensajes((previos) => [...previos, { id, texto: contenido, clase }]);
-    return id;
+  const agregar = (type, content, citas = []) => {
+    const id = siguienteId.current++
+    setMessages((previos) => [...previos, { id, type, content, citas, timestamp: new Date() }])
+    return id
   }
 
-  async function procesar(datos, etiqueta) {
-    setOcupado(true);
-    const mio = agregar(etiqueta, "yo");
+  const procesar = async (datos, etiqueta) => {
+    if (enCurso.current) return
+    enCurso.current = true
+    setOcupado(true)
+    const mio = agregar('user', etiqueta)
     try {
-      const respuesta = await consultar(datos);
-      if (respuesta.transcripcion) {
-        setMensajes((previos) =>
-          previos.map((m) => (m.id === mio ? { ...m, texto: `🎤 ${respuesta.transcripcion}` } : m)),
-        );
+      const { mensaje, transcripcion } = await consultar(datos)
+      if (transcripcion) {
+        setMessages((previos) =>
+          previos.map((m) => (m.id === mio ? { ...m, content: `🎤 ${transcripcion}` } : m)),
+        )
       }
-      agregar(respuesta.mensaje);
+      const citas = extraerCitas(mensaje)
+      agregar('bot', mensaje, citas)
+      const fallo = mensaje.startsWith('⚠️ Servicio no disponible')
+      let estado = 'Operativo'
+      if (mensaje.startsWith('ℹ️ Modo demostración')) estado = 'Demostración'
+      if (fallo) estado = 'Sin servicio'
+      setStats((previas) => ({
+        consultas: previas.consultas + (fallo ? 0 : 1),
+        fuentes: [...new Set([...citas, ...previas.fuentes])],
+        ultimaConsulta: new Date(),
+        estado,
+      }))
     } catch (error) {
-      agregar(`No se pudo completar la consulta: ${error.message}`, "error");
+      agregar('bot', `No se pudo completar la consulta: ${error.message}`)
+      setStats((previas) => ({ ...previas, estado: 'Con errores' }))
     } finally {
-      setOcupado(false);
+      enCurso.current = false
+      setOcupado(false)
     }
   }
 
-  function enviar(evento) {
-    evento?.preventDefault();
-    const limpio = texto.trim();
-    if (ocupado || (!limpio && comando !== "temas")) return;
-    procesar(
-      { comando, texto: limpio },
-      comando === "pregunta" ? limpio : `/${comando} ${limpio}`,
-    );
-    setTexto("");
+  const handleCommandSelect = (command) => {
+    setActiveCommand(command)
+    // La lista de temas no necesita texto: se pide al pulsar el botón.
+    if (command === 'temas') procesar({ comando: 'temas' }, '/temas')
   }
 
-  async function enviarAudio(blob) {
+  const handleSendMessage = (texto) => {
+    const comando = activeCommand && activeCommand !== 'temas' ? activeCommand : 'pregunta'
+    procesar({ comando, texto }, comando === 'pregunta' ? texto : `/${comando} ${texto}`)
+  }
+
+  const handleSendAudio = async (blob) => {
     if (!blob.size || blob.size > MAXIMO_BYTES) {
-      agregar("El audio está vacío o supera los 10 MB.", "error");
-      return;
+      agregar('bot', 'El audio está vacío o supera los 10 MB.')
+      return
     }
-    const elegido = comandoActual.current;
+    const elegido = comandoActual.current
+    const comando = elegido && elegido !== 'temas' ? elegido : 'pregunta'
     try {
-      const audio = await aBase64(blob);
-      await procesar(
-        { comando: elegido === "temas" ? "pregunta" : elegido, audio_base64: audio },
-        "🎤 Audio enviado",
-      );
+      await procesar({ comando, audio_base64: await aBase64(blob) }, '🎤 Audio enviado')
     } catch (error) {
-      agregar(error.message, "error");
+      agregar('bot', error.message)
     }
   }
-
-  const { grabando, alternar } = useGrabadora(enviarAudio, () =>
-    agregar("No pude usar el micrófono. Revisa el permiso del navegador.", "error"),
-  );
-
-  let estado = "Listo. Respondo sobre dos libros de prompts y lenguaje natural.";
-  if (grabando) estado = "Grabando… pulsa Detener para enviar.";
-  if (ocupado) estado = "Procesando…";
-  const bloqueado = ocupado || grabando;
 
   return (
-    <div className={`app ${ocupado ? "pensando" : ""} ${grabando ? "grabando" : ""}`}>
-      <header>
-        <div className="nucleo" aria-hidden="true" />
-        <div>
-          <h1>JARVIS</h1>
-          <p role="status">{estado}</p>
-        </div>
-      </header>
+    <div className="app">
+      <ParticleBackground />
 
-      <main aria-live="polite">
-        {/* React muestra las respuestas como texto, nunca como HTML. */}
-        {mensajes.map((m) => (
-          <div key={m.id} className={`msg ${m.clase ?? ""}`}>
-            {m.texto}
-          </div>
-        ))}
-        <div ref={final} />
-      </main>
+      <Header />
 
-      <footer>
-        <div className="comandos" role="group" aria-label="Comando">
-          {Object.keys(COMANDOS).map((nombre) => (
-            <button
-              key={nombre}
-              type="button"
-              aria-pressed={nombre === comando}
-              onClick={() => setComando(nombre)}
-            >
-              {nombre[0].toUpperCase() + nombre.slice(1)}
-            </button>
-          ))}
-        </div>
-        <form className="entrada" onSubmit={enviar}>
-          <textarea
-            rows={2}
-            maxLength={4096}
-            aria-label="Consulta, tema o texto"
-            placeholder={COMANDOS[comando]}
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) enviar(e);
-            }}
-          />
-          <button type="button" aria-pressed={grabando} disabled={ocupado} onClick={alternar}>
-            {grabando ? "⏹ Detener" : "🎤 Grabar"}
-          </button>
-          <label className={`archivo ${bloqueado ? "bloqueado" : ""}`}>
-            📎 Audio
-            <input
-              type="file"
-              accept="audio/*"
-              disabled={bloqueado}
-              onChange={(e) => {
-                const archivo = e.target.files[0];
-                e.target.value = "";
-                if (archivo) enviarAudio(archivo);
-              }}
+      <main className="main-container">
+        <HeroOrb />
+
+        <div className="content-grid">
+          <motion.div
+            className="left-panel"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <CommandPanel
+              activeCommand={activeCommand}
+              onCommandSelect={handleCommandSelect}
+              ocupado={ocupado}
             />
-          </label>
-          <button type="submit" disabled={bloqueado}>
-            Enviar
-          </button>
-        </form>
-      </footer>
+          </motion.div>
+
+          <motion.div
+            className="center-panel"
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <ChatInterface
+              messages={messages}
+              onSendMessage={handleSendMessage}
+              onSendAudio={handleSendAudio}
+              onAviso={(texto) => agregar('bot', texto)}
+              activeCommand={activeCommand}
+              ocupado={ocupado}
+            />
+          </motion.div>
+
+          <motion.div
+            className="right-panel"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+          >
+            <StatsPanel stats={stats} />
+          </motion.div>
+        </div>
+      </main>
     </div>
-  );
+  )
 }
+
+export default App

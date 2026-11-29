@@ -97,11 +97,11 @@ def test_web_exige_contrasena(config, tmp_path):
     sin_compilar = TestClient(crear_app("secreta", config, compilada=tmp_path / "no"))
     assert sin_compilar.get("/", auth=CLAVE).status_code == 503
     assert cliente.get("/").status_code == 401
+    local = TestClient(crear_app("", config, compilada=dist))
+    assert local.get("/").status_code == 200
     assert cliente.get("/", auth=("docente", "otra")).status_code == 401
     assert cliente.post("/api/consulta", json={"texto": "x"}).status_code == 401
     assert "JARVIS" in cliente.get("/", auth=CLAVE).text
-    with pytest.raises(ValueError):
-        crear_app("", config)
 
 
 def test_web_rechaza_lo_que_no_es_json(config):

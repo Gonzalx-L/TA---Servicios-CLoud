@@ -27,6 +27,9 @@ if (-not (Test-Linea '^ANTHROPIC_API_KEY=\S') -and -not (Test-Linea '^MODO_DEMO=
     exit 1
 }
 
+# El enlace publico siempre pide contrasena (en uso local no se pide).
+$env:CLAVE_PUBLICA = (Select-String -Path .env -Pattern '^WEB_PASSWORD=(\S+)').Matches[0].Groups[1].Value
+
 docker compose --profile publico up -d --build servicio n8n web tunel-web
 if ($LASTEXITCODE -ne 0) { Write-Host "Docker fallo. Esta abierto Docker Desktop?"; exit 1 }
 

@@ -1,13 +1,12 @@
-"""Interfaz web con contraseña. Envía cada consulta a n8n.
+"""Interfaz web. Envía cada consulta a n8n.
 
-Uso: python -m src.web   (requiere WEB_PASSWORD; usuario: docente)
+Uso: python -m src.web   (con WEB_PASSWORD pide contraseña; usuario: docente)
 
 Con N8N_WEBHOOK_URL vacío atiende las consultas sin pasar por n8n.
 """
 
 import hmac
 import os
-import sys
 from pathlib import Path
 
 import httpx
@@ -32,9 +31,10 @@ def crear_app(
     transporte: httpx.BaseTransport | None = None,
     compilada: Path = COMPILADA,
 ) -> FastAPI:
-    """Construye la web. `transporte` permite sustituir a n8n en las pruebas."""
-    if not clave:
-        raise ValueError("La interfaz necesita una contraseña")
+    """Construye la web. Con `clave` vacía no pide contraseña (solo para uso local).
+
+    `transporte` permite sustituir a n8n en las pruebas.
+    """
     basica = HTTPBasic()
 
     def autenticar(datos: HTTPBasicCredentials = Depends(basica)) -> None:  # noqa: B008
@@ -43,7 +43,8 @@ def crear_app(
         if not (usuario_ok and clave_ok):
             raise HTTPException(401, "Acceso restringido", {"WWW-Authenticate": "Basic"})
 
-    app = FastAPI(dependencies=[Depends(autenticar)], docs_url=None, openapi_url=None)
+    dependencias = [Depends(autenticar)] if clave else []
+    app = FastAPI(dependencies=dependencias, docs_url=None, openapi_url=None)
 
     @app.get("/")
     def inicio() -> FileResponse:
@@ -81,8 +82,6 @@ def crear_app(
 if __name__ == "__main__":
     configuracion = cargar_config()
     contrasena = os.getenv("WEB_PASSWORD", "").strip()
-    if not contrasena:
-        sys.exit("Define WEB_PASSWORD en .env (usuario: docente).")
     uvicorn.run(
         crear_app(contrasena, configuracion, os.getenv("N8N_WEBHOOK_URL", "").strip()),
         host=os.getenv("WEB_HOST") or "127.0.0.1",

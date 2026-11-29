@@ -1,0 +1,106 @@
+.app {
+  min-height: 100vh;
+  position: relative;
+  background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+}
+
+.main-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 1400px) {
+  .content-grid {
+    grid-template-columns: 250px 1fr 280px;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .left-panel,
+  .right-panel {
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+
+/* Paneles */
+.left-panel,
+.center-panel,
+.right-panel {
+  position: relative;
+}
+
+/* Efectos de brillo en los bordes */
+.panel-glow {
+  background: rgba(10, 14, 39, 0.8);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 12px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  box-shadow: 
+    0 0 20px rgba(0, 229, 255, 0.1),
+    inset 0 0 20px rgba(0, 229, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.panel-glow:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  box-shadow: 
+    0 0 30px rgba(0, 229, 255, 0.2),
+    inset 0 0 30px rgba(0, 229, 255, 0.08);
+}
+
+.panel-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, var(--primary-cyan), var(--accent-purple), var(--primary-blue));
+  border-radius: 12px;
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.3s ease;
+  filter: blur(10px);
+}
+
+.panel-glow:hover::before {
+  opacity: 0.3;
+}
+
+/* Línea de escaneo animada */
+.scan-line {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent,
+    var(--primary-cyan),
+    transparent
+  );
+  animation: scan-line 4s linear infinite;
+  opacity: 0.5;
+  pointer-events: none;
+}
