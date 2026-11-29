@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+pypdf
+python-dotenv
+anthropic
+fastembed
+numpy
+rank-bm25
+faster-whisper
+# PyAV 19 eliminó un argumento que faster-whisper todavía usa.
+av<19
+httpx

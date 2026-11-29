@@ -1,0 +1,40 @@
+{
+  "basicas": {
+    "hibrida": {
+      "acierto_en_1": "10/15",
+      "acierto_en_5": "15/15",
+      "mrr": 0.789
+    },
+    "vectores": {
+      "acierto_en_1": "9/15",
+      "acierto_en_5": "15/15",
+      "mrr": 0.761
+    },
+    "bm25": {
+      "acierto_en_1": "8/15",
+      "acierto_en_5": "15/15",
+      "mrr": 0.697
+    },
+    "validas_bloqueadas_por_umbral": "0/15",
+    "ajenas_rechazadas_por_umbral": "3/5"
+  },
+  "dificiles": {
+    "hibrida": {
+      "acierto_en_1": "6/10",
+      "acierto_en_5": "8/10",
+      "mrr": 0.67
+    },
+    "vectores": {
+      "acierto_en_1": "7/10",
+      "acierto_en_5": "9/10",
+      "mrr": 0.767
+    },
+    "bm25": {
+      "acierto_en_1": "5/10",
+      "acierto_en_5": "6/10",
+      "mrr": 0.55
+    },
+    "validas_bloqueadas_por_umbral": "0/10",
+    "ajenas_rechazadas_por_umbral": "0/0"
+  }
+}

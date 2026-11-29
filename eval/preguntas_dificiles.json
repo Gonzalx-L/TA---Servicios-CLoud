@@ -1,0 +1,12 @@
+[
+  {"pregunta": "valle del meh", "libro": "Ingeniería de prompts para LLMs", "capitulos": [6]},
+  {"pregunta": "evaluación SOMA", "libro": "Ingeniería de prompts para LLMs", "capitulos": [10]},
+  {"pregunta": "logprobs", "libro": "Ingeniería de prompts para LLMs", "capitulos": [7]},
+  {"pregunta": "¿Dónde pongo el dato importante para que la máquina no lo pase por alto?", "libro": "Ingeniería de prompts para LLMs", "capitulos": [6]},
+  {"pregunta": "¿Por qué el modelo copia manías de las muestras que le doy?", "libro": "Ingeniería de prompts para LLMs", "capitulos": [5]},
+  {"pregunta": "¿Cómo evito que el programa se vaya por las ramas antes de darme lo que pedí?", "libro": "Ingeniería de prompts para LLMs", "capitulos": [7]},
+  {"pregunta": "TF-IDF", "libro": "Procesamiento práctico del lenguaje natural", "capitulos": [3]},
+  {"pregunta": "Snorkel", "libro": "Procesamiento práctico del lenguaje natural", "capitulos": [4]},
+  {"pregunta": "¿Cómo saber de quién o de qué habla una noticia?", "libro": "Procesamiento práctico del lenguaje natural", "capitulos": [5]},
+  {"pregunta": "¿Cómo detectar publicaciones engañosas en redes?", "libro": "Procesamiento práctico del lenguaje natural", "capitulos": [8]}
+]

@@ -1,0 +1,7 @@
+-r requirements.txt
+# Se ejecutan en el PC, no hacen falta en los contenedores.
+boto3
+matplotlib
+reportlab
+pytest
+ruff

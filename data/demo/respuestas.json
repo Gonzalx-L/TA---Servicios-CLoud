@@ -1,0 +1,7 @@
+{
+  "pregunta": "Los delimitadores separan las instrucciones del contenido que se debe procesar.\n\n📚 Fuentes:\n• [Libro de demostración, cap. 1]",
+  "resumen": "📄 Resumen de ejemplo\n\n1. Los delimitadores marcan las secciones de un prompt.\n2. Reducen la ambigüedad y el riesgo de inyección, aunque no lo eliminan.\n\n📚 Fuentes:\n• [Libro de demostración, cap. 1-2]",
+  "glosario": "📖 Glosario de ejemplo\n\n• Zero-shot: pedir una tarea sin dar ejemplos.\n• Few-shot: incluir algunos ejemplos en el prompt.\n\n📚 Fuentes: [Libro de demostración, cap. 3]",
+  "tono": "😊 Análisis de sentimiento de ejemplo\n\nTexto: \"Este tutorial es excelente.\"\nSentimiento: Positivo\nJustificación: usa un término elogioso sin matices negativos.",
+  "quiz": "❓ Quiz de ejemplo\n\n1. ¿Para qué sirve un delimitador?\n   → Para separar las secciones de un prompt.\n   📚 [Libro de demostración, cap. 1]"
+}

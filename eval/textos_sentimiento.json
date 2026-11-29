@@ -1,0 +1,17 @@
+[
+  {"texto": "El curso superó todo lo que esperaba.", "esperado": "positivo"},
+  {"texto": "Explican con paciencia y los ejemplos ayudan muchísimo.", "esperado": "positivo"},
+  {"texto": "No está nada mal, de hecho lo volvería a leer.", "esperado": "positivo"},
+  {"texto": "Pensé que sería aburrido, pero me atrapó desde el inicio.", "esperado": "positivo"},
+  {"texto": "Por fin un manual que no me hace perder el tiempo.", "esperado": "positivo"},
+  {"texto": "La plataforma se cayó tres veces y nadie respondió.", "esperado": "negativo"},
+  {"texto": "Genial, otra actualización que borra mis archivos.", "esperado": "negativo"},
+  {"texto": "El libro promete mucho y no entrega casi nada.", "esperado": "negativo"},
+  {"texto": "No puedo decir que me haya gustado.", "esperado": "negativo"},
+  {"texto": "Bonita portada; lástima que el contenido sea tan pobre.", "esperado": "negativo"},
+  {"texto": "El documento tiene diez capítulos y un índice.", "esperado": "neutro"},
+  {"texto": "La entrega es el lunes antes de medianoche.", "esperado": "neutro"},
+  {"texto": "Instalé la versión nueva ayer por la tarde.", "esperado": "neutro"},
+  {"texto": "El servicio funciona con Python y una API.", "esperado": "neutro"},
+  {"texto": "Se revisaron veinte preguntas durante la sesión.", "esperado": "neutro"}
+]

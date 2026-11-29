@@ -1,0 +1,16 @@
+data/libros/*
+!data/libros/.gitkeep
+data/indice/
+data/modelos/
+data/estado/
+logs/
+.env
+.venv/
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/

@@ -1,0 +1,61 @@
+{
+  "id": "asistenteweb0001",
+  "name": "Asistente RAG - Interfaz web",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "asistente",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2f0c001-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "b2f0c001-0000-4000-8000-000000000010"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://servicio:8000/interfaz",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 290000 }
+      },
+      "id": "b2f0c001-0000-4000-8000-000000000002",
+      "name": "Servicio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nreturn [{ json: {\n  mensaje: r.mensaje || '⚠️ El servicio no pudo procesar la consulta. Inténtalo de nuevo.',\n  transcripcion: r.transcripcion || '',\n} }];"
+      },
+      "id": "b2f0c001-0000-4000-8000-000000000003",
+      "name": "Preparar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": { "respondWith": "firstIncomingItem", "options": {} },
+      "id": "b2f0c001-0000-4000-8000-000000000004",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Servicio", "type": "main", "index": 0 }]] },
+    "Servicio": { "main": [[{ "node": "Preparar respuesta", "type": "main", "index": 0 }]] },
+    "Preparar respuesta": { "main": [[{ "node": "Responder", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

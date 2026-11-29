@@ -1,0 +1,59 @@
+services:
+  servicio:
+    build: .
+    image: asistente-rag
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - estado:/app/data/estado
+      - ./data/indice:/app/data/indice:ro
+      - ./data/modelos:/app/data/modelos
+      - ./logs:/app/logs
+      - ./notas:/app/notas
+
+  # Interfaz web en http://localhost:7860 (usuario: docente).
+  web:
+    image: asistente-rag
+    command: python -m src.web
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - WEB_HOST=0.0.0.0
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/asistente
+    ports:
+      - "127.0.0.1:7860:7860"
+    depends_on:
+      - servicio
+      - n8n
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      # Solo para Telegram: URL pública HTTPS que entrega el túnel.
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+    volumes:
+      - n8n:/home/node/.n8n
+      - ./n8n:/flujos:ro
+
+  # Enlace publico a la interfaz (protegida con contrasena). Ver publicar.ps1.
+  tunel-web:
+    image: cloudflare/cloudflared
+    profiles: ["publico"]
+    command: tunnel --no-autoupdate --url http://web:7860
+    restart: unless-stopped
+
+  # Solo para Telegram: docker compose --profile tunel up -d tunel
+  tunel:
+    image: cloudflare/cloudflared
+    profiles: ["tunel"]
+    command: tunnel --no-autoupdate --url http://n8n:5678
+
+volumes:
+  estado:
+  n8n:

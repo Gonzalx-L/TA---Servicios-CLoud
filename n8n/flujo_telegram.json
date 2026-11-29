@@ -1,0 +1,69 @@
+{
+  "name": "Asistente RAG - Telegram",
+  "nodes": [
+    {
+      "parameters": { "updates": ["message"], "additionalFields": {} },
+      "id": "a1f0c001-0000-4000-8000-000000000001",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "webhookId": "a1f0c001-0000-4000-8000-000000000010"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Solo chats privados. Las reglas de acceso se aplican en el servicio Python.\nreturn $input.all().flatMap((item) => {\n  const m = item.json.message;\n  if (!m || m.chat.type !== 'private' || !m.from) return [];\n  let tipo = 'adjunto';\n  if (typeof m.text === 'string') tipo = 'texto';\n  else if (m.voice) tipo = 'voz';\n  return [{ json: {\n    chat_id: String(m.chat.id),\n    usuario_id: String(m.from.id),\n    tipo,\n    texto: (m.text || '').slice(0, 4096),\n  } }];\n});"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000002",
+      "name": "Normalizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://servicio:8000/telegram",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ usuario_id: $json.usuario_id, tipo: $json.tipo, texto: $json.texto }) }}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000003",
+      "name": "Servicio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Telegram admite 4096 caracteres por mensaje; el texto se escapa para el modo HTML.\nconst error = '⚠️ Error temporal\\n\\nNo pude procesar tu consulta. Inténtalo de nuevo.';\nconst entradas = $('Normalizar').all();\nreturn $input.all().flatMap((item, i) => {\n  let resto = item.json.mensaje || error;\n  const partes = [];\n  while (resto.length > 3500) {\n    let corte = resto.lastIndexOf('\\n', 3500);\n    if (corte < 1) corte = 3500;\n    partes.push(resto.slice(0, corte));\n    resto = resto.slice(corte);\n  }\n  partes.push(resto);\n  return partes.map((p) => ({ json: {\n    chat_id: entradas[i].json.chat_id,\n    mensaje: p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),\n  } }));\n});"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000004",
+      "name": "Preparar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": { "appendAttribution": false, "parse_mode": "HTML" }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000005",
+      "name": "Responder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [880, 0]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": { "main": [[{ "node": "Normalizar", "type": "main", "index": 0 }]] },
+    "Normalizar": { "main": [[{ "node": "Servicio", "type": "main", "index": 0 }]] },
+    "Servicio": { "main": [[{ "node": "Preparar respuesta", "type": "main", "index": 0 }]] },
+    "Preparar respuesta": { "main": [[{ "node": "Responder", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
